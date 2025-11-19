@@ -2,33 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>WEBP to JPG Converter</title>
+<title>WEBP to JPG Converter (Multiple)</title>
 <style>
     body { font-family: Arial; padding: 30px; background: #f5f5f5; }
-    .box { background: #fff; padding: 25px; border-radius: 10px; max-width: 450px; margin: auto; }
+    .box { background: #fff; padding: 25px; border-radius: 10px; max-width: 600px; margin: auto; }
     button { padding: 10px 20px; border: none; background: #007bff; color: white; border-radius: 5px; cursor: pointer; }
     button:hover { background: #005ad1; }
+    .result { margin-top: 20px; }
 </style>
 </head>
 <body>
 
 <div class="box">
-    <h2>WEBP → JPG Converter</h2>
-    <input type="file" id="fileInput" accept="image/webp" />
+    <h2>WEBP → JPG Converter (Multiple Files)</h2>
+    
+    <input type="file" id="fileInput" accept="image/webp" multiple />
     <br><br>
-    <button onclick="convertImage()">Convert to JPG</button>
-    <br><br>
-    <a id="downloadLink" style="display:none;">Download JPG</a>
+
+    <button onclick="convertAll()">Convert All</button>
+
+    <div id="result" class="result"></div>
 </div>
 
 <script>
-function convertImage() {
-    const input = document.getElementById("fileInput").files[0];
-    if (!input) {
-        alert("Please select a WEBP file first.");
-        return;
-    }
-
+function convert(webpFile, callback) {
     const reader = new FileReader();
     reader.onload = function (e) {
         const img = new Image();
@@ -41,16 +38,34 @@ function convertImage() {
             ctx.drawImage(img, 0, 0);
 
             const jpgURL = canvas.toDataURL("image/jpeg", 0.9);
-
-            const link = document.getElementById("downloadLink");
-            link.href = jpgURL;
-            link.download = input.name.replace(".webp", ".jpg");
-            link.style.display = "block";
-            link.textContent = "Download JPG";
+            callback(jpgURL);
         };
         img.src = e.target.result;
     };
-    reader.readAsDataURL(input);
+    reader.readAsDataURL(webpFile);
+}
+
+function convertAll() {
+    const files = document.getElementById("fileInput").files;
+    const resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = "";
+
+    if (files.length === 0) {
+        alert("Please select WEBP images first.");
+        return;
+    }
+
+    [...files].forEach((file, index) => {
+        convert(file, function(jpgURL) {
+            const link = document.createElement("a");
+            link.href = jpgURL;
+            link.download = file.name.replace(".webp", ".jpg");
+            link.textContent = `Download JPG: ${file.name}`;
+            link.style.display = "block";
+            link.style.marginTop = "10px";
+            resultDiv.appendChild(link);
+        });
+    });
 }
 </script>
 
